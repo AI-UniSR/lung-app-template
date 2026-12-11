@@ -21,7 +21,7 @@ from model import MODEL_PATH, lung_area_cm2, load_model, segment
 # Make the app yours: change the title and put your name in the caption.
 st.title("Lung segmentation")
 st.write("Upload a chest CT slice (NIfTI file) and the model finds the lungs.")
-st.caption("Student project, Health Informatics hands-on. Not a medical device.")
+st.caption("Student project, Health Informatics hands-on session.")
 
 
 # ----------------------------------------------------------

@@ -4,17 +4,24 @@ Template repository for the hands-on session of **Advanced topics in Machine Lea
 Models, Operations, and Management**, a course of the **Master's Degree in Health Informatics**, the joint
 degree of Università Vita-Salute San Raffaele and Politecnico di Milano. Academic year 2026/2027.
 
-During the session the students train a U-Net that segments the lungs in CT slices (on Kaggle). In this repository
-they take the trained model out of the notebook: they load it on their laptop, use it on new images, wrap it in a
-Streamlit web app and publish the app on Streamlit Community Cloud.
-
-> Teaching material. The app is a student exercise, not a medical device. Do not use it on patients and do not
-> upload patient data to it.
+During the session the students train a U-Net that segments the lungs in CT slices (on Kaggle). With this
+repository they take the trained model out of the notebook: they load it on their laptop and use it on new
+images, wrap it in a Streamlit web app, publish the app on Streamlit Community Cloud, and pack it in a Docker image.
 
 ## For students of the course
 
-This is the right repository for day 5. Do not clone it directly: click **Use this template -> Create a new
-repository** to get your own copy, then follow [GUIDE.md](GUIDE.md) step by step.
+This is the repository of day 5. Click **Use this template -> Create a new repository** to make your own copy,
+then follow [GUIDE.md](GUIDE.md), phase by phase.
+
+| Phase | |
+|---|---|
+| 1 | Your copy of the project |
+| 2 | The environment, with uv |
+| 3 | Your model on new images: complete `model.py` |
+| 4 | The web app on your laptop |
+| 5 | Your work on GitHub |
+| 6 | The app on the internet (Streamlit Community Cloud) |
+| 7 | The app in a container (Docker) |
 
 You need uv, Git, Visual Studio Code, a GitHub account, an account on Streamlit Community Cloud and the model
 `lung_segmenter.pth` that you trained on Kaggle.
@@ -23,29 +30,38 @@ You need uv, Git, Visual Studio Code, a GitHub account, an account on Streamlit 
 
 | | |
 |---|---|
-| `model.py` | The network, the preprocessing and the prediction. The students complete three steps. |
+| `GUIDE.md` | The guide of the session, in seven phases. |
+| `model.py` | The network, the preprocessing and the prediction: three steps for the students to complete. |
 | `app.py` | The Streamlit app. It uses the functions of `model.py`. |
-| `samples/` | Three CT slices with their reference lung masks. |
+| `solution/model.py` | `model.py` completed. |
 | `pretrained/` | A model trained by the teaching staff, for students without their own. |
-| `pyproject.toml`, `uv.lock`, `.python-version` | The environment: Python 3.12, PyTorch 2.9.1, MONAI 1.6.2, Streamlit, at pinned versions. |
-| `Dockerfile` | The same app as a container image. |
-| `GUIDE.md` | The step-by-step guide of the session. |
+| `samples/` | Three CT slices with their reference lung masks. |
+| `pyproject.toml`, `uv.lock`, `.python-version` | The environment: Python 3.12, PyTorch 2.9.1, MONAI 1.6.2 and Streamlit at pinned versions. |
+| `Dockerfile` | The image of the app, built from the same `uv.lock`. |
 
-## How it works
+## Running it
 
-With `model.py` completed and a model saved as `lung_segmenter.pth` next to `app.py`:
+With the three steps of `model.py` completed (or `solution/model.py` copied onto it) and a model saved as
+`lung_segmenter.pth` next to `app.py`:
 
 ```
-uv sync                           # create the environment from uv.lock
-uv run python model.py            # check the model on samples/case_0010.nii.gz
+uv sync                           # the environment, from uv.lock
+uv run python model.py            # each step, and the Dice on samples/case_0010.nii.gz
 uv run streamlit run app.py       # the app, at http://localhost:8501
 ```
 
-`uv run python model.py` prints the lung area and the Dice score against the reference mask of the sample.
-Streamlit Community Cloud installs the same environment from `uv.lock`: deploy with `app.py` as the main file.
+With the course model, `case_0010.nii.gz` gives a lung area of 361.0 cm² and a Dice of 0.996.
 
-The PyTorch build has no CUDA on Linux and Windows. The environment works on Windows (x64), Linux and
-macOS on Apple silicon (macOS 14 or later). Recent PyTorch versions do not support Macs with an Intel processor.
+The same environment is built by Streamlit Community Cloud, which reads `uv.lock` (main file `app.py`), and by the
+Docker image:
+
+```
+docker build -t lung-app .
+docker run -p 8501:8501 lung-app
+```
+
+The PyTorch build has no CUDA on Linux and Windows. The environment runs on Windows (x64), Linux and macOS on
+Apple silicon (macOS 14 or later). PyTorch 2.9 does not support Macs with an Intel processor.
 
 ## Data and model
 
